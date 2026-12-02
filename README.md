@@ -24,7 +24,7 @@ Add the dependency below to your `pom.xml`:
 <dependency>
     <groupId>io.github.sysnormal1.commons.core</groupId>
     <artifactId>default-data-swap-core</artifactId>
-    <version>0.0.6</version>
+    <version>0.0.7</version>
 </dependency>
 ```
 
@@ -34,8 +34,39 @@ Add the dependency below to your `pom.xml`:
 // Example usage
 DefaultDataSwap swapper = new DefaultDataSwap();
 swapper.data = data;
-swapper.succes = true;
+swapper.success = true;
 return swapper;
+```
+
+## 📝 Exception logging
+
+`setException(exception)` and `setException(exception, marker)` log the exception they receive, so a `catch` that
+only stores the exception in the swap still leaves a trace in the application log. Before 0.0.7 the exception was
+only printed with `printStackTrace()`, which bypasses the logging framework.
+
+| | Rule |
+|---|---|
+| **Logger** | the class that called `setException` (subclasses of `DefaultDataSwap` are skipped), so the log shows where the exception was handled and follows that class's log configuration |
+| **Level** | by `httpStatusCode` after normalization: `4xx` (problem of the caller) → `WARN`; anything else (`5xx`, missing, or `200`, which becomes `500`) → `ERROR` |
+| **Marker** | optional SLF4J `Marker`, passed to the logger untouched. The library never creates or interprets markers: what a marker means is up to the logging configuration (an appender, a filter, a monitoring tool) |
+| **Message** | `"<message> (HTTP <code>)"`, with the stack trace |
+
+A `null` exception only marks the failure and is not logged. Logging never throws: if the logger fails, the
+exception is printed with `printStackTrace()` as before.
+
+```java
+try {
+    result.data = repository.load(id);
+    result.success = true;
+} catch (IllegalArgumentException e) {
+    result.httpStatusCode = 400;      // set the code first: a caller error is logged as WARN
+    result.setException(e);
+} catch (Exception e) {
+    result.setException(e);           // ERROR, logged under this class
+}
+
+// with a marker defined by the application or by a logging tool
+result.setException(e, MarkerFactory.getMarker("MY_MARKER"));
 ```
 
 ## 🧬 Clone the repository
