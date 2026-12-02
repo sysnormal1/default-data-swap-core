@@ -6,7 +6,7 @@
     <!--<groupId>com.sysnormal.commons.core</groupId>-->
     <groupId>io.github.sysnormal1.commons.core</groupId>
     <artifactId>default-data-swap-core</artifactId>
-    <version>0.0.6</version>
+    <version>0.0.7</version>
 	<name>default-data-swap-core</name>
 
     <description>Common library to swap data between process</description>
@@ -127,7 +127,7 @@
             <plugin>
                 <groupId>org.sonatype.central</groupId>
                 <artifactId>central-publishing-maven-plugin</artifactId>
-                <version>0.11.0</version>
+                <version>0.12.0</version>
                 <extensions>true</extensions>
                 <configuration>
                     <publishingServerId>central-releases</publishingServerId>
